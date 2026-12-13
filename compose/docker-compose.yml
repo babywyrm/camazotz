@@ -10,6 +10,7 @@ services:
     - GATEWAY_URL=http://brain-gateway:8080
     - FLASK_SECRET=${FLASK_SECRET:-cztz-k8s-secret}
     - RUNNER_URL=${RUNNER_URL:-}
+    - RUNNER_TOKEN=${RUNNER_TOKEN:-}
     - CAMAZOTZ_SELF_URL=http://portal:3000
     ports:
     - 3000:3000

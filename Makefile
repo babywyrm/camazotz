@@ -13,6 +13,7 @@ help: ## Show available targets
 
 env: ## Create .env from example if missing
 	@test -f $(ENV_FILE) || cp compose/.env.example $(ENV_FILE)
+	@grep -q '^RUNNER_TOKEN=.' $(ENV_FILE) || echo "RUNNER_TOKEN=$$(python3 -c 'import secrets; print(secrets.token_hex(20))')" >> $(ENV_FILE)
 	@echo "$(ENV_FILE) ready — add ANTHROPIC_API_KEY for cloud, or BRAIN_PROVIDER=bedrock + AWS settings"
 
 build: env ## Build all container images

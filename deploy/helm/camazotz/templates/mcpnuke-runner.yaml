@@ -28,6 +28,11 @@ spec:
               value: {{ .Values.runner.port | quote }}
             - name: MCPNUKE_RUNNER_WORKERS
               value: {{ .Values.runner.workers | quote }}
+            - name: MCPNUKE_RUNNER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: camazotz-secrets
+                  key: RUNNER_TOKEN
           readinessProbe:
             httpGet:
               path: {{ .Values.runner.healthPath }}

@@ -28,6 +28,9 @@ ZITADEL_CONSOLE_URL = os.getenv("ZITADEL_CONSOLE_URL", "http://localhost:8180/ui
 # mcpnuke-runner sidecar — the scanner's HTTP job API. Empty disables the
 # Scan page (graceful degradation when the runner isn't deployed).
 RUNNER_URL = os.getenv("RUNNER_URL", "").rstrip("/")
+# Bearer token for the runner's /scans API. The runner refuses to listen on
+# a non-loopback address without one (MCPNUKE_RUNNER_TOKEN).
+RUNNER_TOKEN = os.getenv("RUNNER_TOKEN", "").strip()
 # URL the runner uses to fetch *this* portal's /api/lanes for coverage deltas.
 # In-cluster/compose this is the portal Service; locally it's localhost.
 SELF_URL = os.getenv("CAMAZOTZ_SELF_URL", "http://localhost:3000").rstrip("/")
@@ -329,6 +332,10 @@ DEFAULT_SCAN_TARGET = os.getenv("RUNNER_DEFAULT_TARGET", f"{GATEWAY_URL.rstrip('
 _VALID_DEPTHS = {"fast", "standard", "deep"}
 
 
+def _runner_headers() -> dict[str, str]:
+    return {"Authorization": f"Bearer {RUNNER_TOKEN}"} if RUNNER_TOKEN else {}
+
+
 @app.route("/scan")
 def scan_view():
     return render_template(
@@ -362,7 +369,9 @@ def api_scan_create():
         payload["coverage_url"] = SELF_URL
 
     try:
-        resp = httpx.post(f"{RUNNER_URL}/scans", json=payload, timeout=10.0)
+        resp = httpx.post(
+            f"{RUNNER_URL}/scans", json=payload, headers=_runner_headers(), timeout=10.0
+        )
         resp.raise_for_status()
         return jsonify(resp.json()), 202
     except (httpx.HTTPError, ValueError) as exc:
@@ -374,7 +383,9 @@ def api_scan_status(job_id: str):
     if not RUNNER_URL:
         return jsonify({"error": "mcpnuke-runner not configured (set RUNNER_URL)"}), 502
     try:
-        resp = httpx.get(f"{RUNNER_URL}/scans/{job_id}", timeout=10.0)
+        resp = httpx.get(
+            f"{RUNNER_URL}/scans/{job_id}", headers=_runner_headers(), timeout=10.0
+        )
         if resp.status_code == 404:
             return jsonify({"error": "Unknown scan job"}), 404
         resp.raise_for_status()

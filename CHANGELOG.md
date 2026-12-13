@@ -3,6 +3,14 @@
 All notable changes to Camazotz are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## mcpnuke Runner Token (2026-12-13)
+
+### Fixed
+
+- **`mcpnuke-runner` starts again with `runner.enabled`.** mcpnuke 6.23 refuses to listen on a non-loopback address without `MCPNUKE_RUNNER_TOKEN`, so the runner pod crash-looped on the next image build. The chart now keeps a token in `camazotz-secrets` as `RUNNER_TOKEN`: `secrets.runnerToken` if set, else the token already in the Secret, else a generated one, so upgrades do not rotate it. The runner reads it as `MCPNUKE_RUNNER_TOKEN`, and the portal sends it as `Authorization: Bearer` on `/scans`. For Compose, `make env` adds a random `RUNNER_TOKEN` to `compose/.env`.
+
+---
+
 ## ZITADEL v4 Bootstrap (2026-10-25)
 
 ### Fixed

@@ -40,6 +40,9 @@ secrets:
   idpClientSecret: ""
   zitadelMasterKey: "CamazotzZitadelMasterKeyValue123"
   zitadelDbPassword: "camazotz-zitadel-postgres"
+  # Bearer token shared by the portal and mcpnuke-runner. Empty: the chart
+  # keeps the token already in camazotz-secrets, or generates one.
+  runnerToken: ""
 
 labSecrets:
   DATABASE_URL: "postgresql://admin:s3cretPassw0rd!@10.0.3.12:5432/prod_db"

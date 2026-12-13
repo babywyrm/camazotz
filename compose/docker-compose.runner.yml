@@ -17,6 +17,9 @@
 # The portal reads RUNNER_URL from the environment (the base compose defaults
 # it to empty, which disables the Scan page); set it as shown above so the
 # portal proxies to this service.
+#
+# The runner will not listen on 0.0.0.0 without MCPNUKE_RUNNER_TOKEN. Both
+# services read RUNNER_TOKEN from compose/.env; `make env` generates one.
 
 services:
   mcpnuke-runner:
@@ -28,6 +31,7 @@ services:
     environment:
       MCPNUKE_RUNNER_PORT: "8090"
       MCPNUKE_RUNNER_WORKERS: "2"
+      MCPNUKE_RUNNER_TOKEN: ${RUNNER_TOKEN:-}
     ports:
       - "8090:8090"
     networks:

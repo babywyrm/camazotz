@@ -81,6 +81,7 @@ def build_compose(v: dict) -> dict:
         env_line("GATEWAY_URL", cfg["gatewayUrl"]),
         env_line("FLASK_SECRET", sec["flaskSecret"], "FLASK_SECRET"),
         env_line("RUNNER_URL", runner_url, "RUNNER_URL"),
+        env_line("RUNNER_TOKEN", sec.get("runnerToken", ""), "RUNNER_TOKEN"),
         env_line("CAMAZOTZ_SELF_URL", f"http://portal:{pt['port']}"),
     ]
 
@@ -141,6 +142,7 @@ def build_compose(v: dict) -> dict:
             "environment": [
                 env_line("MCPNUKE_RUNNER_PORT", str(rn.get("port", 8090))),
                 env_line("MCPNUKE_RUNNER_WORKERS", str(rn.get("workers", "2"))),
+                env_line("MCPNUKE_RUNNER_TOKEN", sec.get("runnerToken", ""), "RUNNER_TOKEN"),
             ],
             "ports": [f"{rn.get('port', 8090)}:{rn.get('port', 8090)}"],
             "restart": "unless-stopped",

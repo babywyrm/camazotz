@@ -541,6 +541,35 @@ def test_api_scan_create_proxies_to_runner(frontend_client) -> None:
     assert sent["depth"] == "fast"
 
 
+def test_api_scan_sends_runner_token(frontend_client) -> None:
+    client, mod = frontend_client
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.raise_for_status = MagicMock()
+    mock_resp.json.return_value = {"id": "abc", "status": "queued"}
+    with patch.object(mod, "RUNNER_URL", "http://mcpnuke-runner:8090"), \
+            patch.object(mod, "RUNNER_TOKEN", "lab-token"), \
+            patch.object(httpx, "post", return_value=mock_resp) as post, \
+            patch.object(httpx, "get", return_value=mock_resp) as get:
+        client.post("/api/scan", json={"target": "http://x/mcp"})
+        client.get("/api/scan/abc")
+    assert post.call_args.kwargs["headers"] == {"Authorization": "Bearer lab-token"}
+    assert get.call_args.kwargs["headers"] == {"Authorization": "Bearer lab-token"}
+
+
+def test_api_scan_omits_auth_without_token(frontend_client) -> None:
+    client, mod = frontend_client
+    mock_resp = MagicMock()
+    mock_resp.status_code = 202
+    mock_resp.raise_for_status = MagicMock()
+    mock_resp.json.return_value = {"id": "abc"}
+    with patch.object(mod, "RUNNER_URL", "http://mcpnuke-runner:8090"), \
+            patch.object(mod, "RUNNER_TOKEN", ""), \
+            patch.object(httpx, "post", return_value=mock_resp) as post:
+        client.post("/api/scan", json={"target": "http://x/mcp"})
+    assert post.call_args.kwargs["headers"] == {}
+
+
 def test_api_scan_create_missing_target(frontend_client) -> None:
     client, mod = frontend_client
     with patch.object(mod, "RUNNER_URL", "http://mcpnuke-runner:8090"):
